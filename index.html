@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Form Digitization Tool</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="area-coordinate-extractor.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1><i class="fas fa-file-alt"></i> Form Digitization Tool</h1>
+            <p>Convert physical forms into digital format</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Form Upload Section -->
+            <div class="upload-section">
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>Upload Form Image</h3>
+                    <p>Drag & drop your form image here or click to browse</p>
+                    <input type="file" id="fileInput" accept="image/*" hidden>
+                    <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                        <i class="fas fa-folder-open"></i> Browse Files
+                    </button>
+                </div>
+                <div class="uploaded-image" id="uploadedImage" style="display: none;">
+                    <img id="formImage" alt="Uploaded form">
+                    <button class="btn btn-secondary" id="changeImage">
+                        <i class="fas fa-exchange-alt"></i> Change Image
+                    </button>
+                </div>
+            </div>
+
+            <!-- Auto-Generated Form Preview -->
+            <div class="template-section">
+                <h3><i class="fas fa-magic"></i> Auto-Generated Form</h3>
+                <div class="auto-form-info">
+                    <p>Upload an image and the system will automatically detect and create form fields for you.</p>
+                    <div class="form-status" id="formStatus">
+                        <i class="fas fa-info-circle"></i>
+                        <span>Ready to process your document</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Digital Form Section -->
+            <div class="form-section" id="formSection">
+                <h3><i class="fas fa-edit"></i> Digital Form</h3>
+                <div class="form-container">
+                    <form id="digitalForm">
+                        <!-- Form fields will be dynamically generated here -->
+                    </form>
+                </div>
+                
+                <div class="form-actions">
+                    <button class="btn btn-success" id="extractData">
+                        <i class="fas fa-eye"></i> Extract Text from Image
+                    </button>
+                    <button class="btn btn-info" id="preprocessImage">
+                        <i class="fas fa-adjust"></i> Enhance Image
+                    </button>
+                    <button class="btn btn-primary" id="saveForm">
+                        <i class="fas fa-save"></i> Save Form
+                    </button>
+                    <button class="btn btn-danger" id="exportPDF" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); font-weight: 600;">
+                        <i class="fas fa-file-pdf"></i> Export as PDF
+                    </button>
+                    <button class="btn btn-warning" id="exportJSON">
+                        <i class="fas fa-download"></i> Export JSON
+                    </button>
+                </div>
+            </div>
+        </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container" id="progressContainer" style="display: none;">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Processing...</div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons" style="text-align: center; margin: 20px 0;">
+                <button class="btn btn-primary" onclick="formDigitizer.viewDetailedResults()" style="margin: 0 10px;">
+                    <i class="fas fa-eye"></i> View Detailed Results
+                </button>
+                <button class="btn btn-secondary" onclick="formDigitizer.testCoordinateExtraction()" style="margin: 0 10px;">
+                    <i class="fas fa-map"></i> Test Coordinates
+                </button>
+            </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection" style="display: none;">
+            <h3><i class="fas fa-check-circle"></i> Extraction Results</h3>
+            <div class="results-content" id="resultsContent">
+                <!-- Results will be displayed here -->
+            </div>
+        </div>
+
+        <!-- Raw Text Section -->
+        <div class="raw-text-section" id="rawTextSection" style="display: none;">
+            <h3><i class="fas fa-file-text"></i> Raw Extracted Text</h3>
+            <div class="raw-text-content">
+                <textarea id="rawTextDisplay" readonly rows="10"></textarea>
+                <div class="raw-text-actions">
+                    <button class="btn btn-info btn-small" id="copyRawText">
+                        <i class="fas fa-copy"></i> Copy Text
+                    </button>
+                    <button class="btn btn-secondary btn-small" id="hideRawText">
+                        <i class="fas fa-eye-slash"></i> Hide
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Custom Template Creation -->
+    <div class="modal" id="customTemplateModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Custom Template</h3>
+                <span class="close" id="closeModal">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="field-builder">
+                    <h4>Add Form Fields</h4>
+                    <div class="field-controls">
+                        <input type="text" id="fieldLabel" placeholder="Field Label">
+                        <select id="fieldType">
+                            <option value="text">Text Input</option>
+                            <option value="textarea">Text Area</option>
+                            <option value="number">Number</option>
+                            <option value="date">Date</option>
+                            <option value="email">Email</option>
+                            <option value="select">Dropdown</option>
+                        </select>
+                        <button class="btn btn-small" id="addField">Add Field</button>
+                    </div>
+                    <div class="custom-fields" id="customFields">
+                        <!-- Custom fields will be added here -->
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" id="saveTemplate">Save Template</button>
+                <button class="btn btn-secondary" id="cancelTemplate">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

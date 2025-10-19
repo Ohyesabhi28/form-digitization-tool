@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Precise Coordinate Extractor</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4/dist/tesseract.min.js"></script>
+    <link rel="stylesheet" href="coordinate-styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-map-marker-alt"></i> Precise Coordinate Extractor</h1>
+            <p>Extract precise coordinates and area measurements from land documents</p>
+        </div>
+
+        <div class="main-content">
+            <div class="upload-section" id="uploadSection">
+                <i class="fas fa-cloud-upload-alt" style="font-size: 3em; color: #6c757d; margin-bottom: 20px;"></i>
+                <h3>Upload Land Document Image</h3>
+                <p>Drag and drop your image here or click to browse</p>
+                <input type="file" id="fileInput" class="file-input" accept="image/*">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    <i class="fas fa-folder-open"></i> Browse Files
+                </button>
+                <button class="upload-btn" id="extractBtn" style="display: none;">
+                    <i class="fas fa-search"></i> Extract Coordinates
+                </button>
+            </div>
+
+            <div id="imagePreview" style="display: none; text-align: center;">
+                <img id="previewImg" class="image-preview" alt="Uploaded image">
+            </div>
+
+            <div class="progress-bar" id="progressBar" style="display: none;">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div id="loadingSection" class="loading" style="display: none;">
+                <div class="spinner"></div>
+                <p id="loadingText">Processing image...</p>
+            </div>
+
+            <div id="resultsSection" class="results-section" style="display: none;">
+                <h2><i class="fas fa-map"></i> Extraction Results</h2>
+                <div id="coordinateResults"></div>
+                <div id="areaResults"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+    <script src="coordinate-extractor.js"></script>
+</body>
+</html>

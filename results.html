@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Extracted Document Results</title>
+    <link rel="stylesheet" href="results.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <button class="btn-back" onclick="goBack()">
+                    <i class="fas fa-arrow-left"></i> Back to Scanner
+                </button>
+                <h1><i class="fas fa-file-alt"></i> Document Results</h1>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="exportData()">
+                        <i class="fas fa-download"></i> Export
+                    </button>
+                    <button class="btn btn-secondary" onclick="printResults()">
+                        <i class="fas fa-print"></i> Print
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- Document Summary Card -->
+            <div class="summary-card">
+                <div class="summary-header">
+                    <h2 id="documentTitle">Document Details</h2>
+                    <div class="summary-meta">
+                        <span class="meta-item">
+                            <i class="fas fa-calendar"></i>
+                            <span id="extractionDate"></span>
+                        </span>
+                        <span class="meta-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span id="fieldCount">0 fields extracted</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Extracted Data Sections -->
+            <div class="results-grid">
+                <!-- Personal Information -->
+                <div class="section-card" id="personalSection" style="display: none;">
+                    <div class="section-header">
+                        <h3><i class="fas fa-user"></i> Personal Information</h3>
+                    </div>
+                    <div class="section-content" id="personalContent">
+                        <!-- Personal data will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Address Information -->
+                <div class="section-card" id="addressSection" style="display: none;">
+                    <div class="section-header">
+                        <h3><i class="fas fa-map-marker-alt"></i> Address & Location</h3>
+                    </div>
+                    <div class="section-content" id="addressContent">
+                        <!-- Address data will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Property Information -->
+                <div class="section-card" id="propertySection" style="display: none;">
+                    <div class="section-header">
+                        <h3><i class="fas fa-home"></i> Property Details</h3>
+                    </div>
+                    <div class="section-content" id="propertyContent">
+                        <!-- Property data will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Official Information -->
+                <div class="category-section" id="officialSection">
+                    <h3 class="category-title" onclick="resultsManager.toggleCategory('official')">
+                        <i class="fas fa-user-tie"></i> Official Information
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </h3>
+                    <div class="category-content" id="officialContent"></div>
+                </div>
+
+                <div class="category-section" id="coordinatesSection">
+                    <h3 class="category-title" onclick="resultsManager.toggleCategory('coordinates')">
+                        <i class="fas fa-map-marker-alt"></i> Location Coordinates
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </h3>
+                    <div class="category-content" id="coordinatesContent"></div>
+                </div>
+
+                <div class="category-section" id="area_measurementSection">
+                    <h3 class="category-title" onclick="resultsManager.toggleCategory('area_measurement')">
+                        <i class="fas fa-ruler-combined"></i> Area Measurement
+                        <i class="fas fa-chevron-down toggle-icon"></i>
+                    </h3>
+                    <div class="category-content" id="area_measurementContent"></div>
+                </div>
+
+                <!-- Other Data -->
+                <div class="section-card" id="otherSection" style="display: none;">
+                    <div class="section-header">
+                        <h3><i class="fas fa-list"></i> Additional Information</h3>
+                    </div>
+                    <div class="section-content" id="otherContent">
+                        <!-- Other data will be populated here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Raw Text Section -->
+            <div class="section-card" id="rawTextSection" style="display: none;">
+                <div class="section-header">
+                    <h3><i class="fas fa-file-text"></i> Raw Extracted Text</h3>
+                    <button class="btn-toggle" onclick="toggleRawText()">
+                        <i class="fas fa-eye"></i> Show/Hide
+                    </button>
+                </div>
+                <div class="section-content" id="rawTextContent" style="display: none;">
+                    <div class="raw-text-display">
+                        <textarea id="rawTextArea" readonly></textarea>
+                        <button class="btn btn-small" onclick="copyRawText()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Action Bar -->
+        <div class="action-bar">
+            <button class="btn btn-success" onclick="saveResults()">
+                <i class="fas fa-save"></i> Save Results
+            </button>
+            <button class="btn btn-info" onclick="editResults()">
+                <i class="fas fa-edit"></i> Edit Data
+            </button>
+            <button class="btn btn-warning" onclick="processAnother()">
+                <i class="fas fa-plus"></i> Process Another Document
+            </button>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Extracted Data</h3>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="editModalBody">
+                <!-- Edit form will be populated here -->
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="saveEdits()">Save Changes</button>
+                <button class="btn btn-secondary" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="results.js"></script>
+</body>
+</html>
